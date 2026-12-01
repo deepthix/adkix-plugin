@@ -79,7 +79,7 @@ docs: https://adkix.ai/developers).
       mkdir -p ~/.config/adkix && (umask 077; curl -sS -X POST https://adkix.ai/api/v1/auth/verify -H 'content-type: application/json' -d '{"requestId":"<requestId>","code":"<code>"}' | python3 -c 'import json,sys,os; d=json.load(sys.stdin); k=d.pop("key",None); k and open(os.path.expanduser("~/.config/adkix/key"),"w").write(k); print(json.dumps(d))')
       ```
 
-   5. A new account gets a verified email and the free first 15 seconds of its first video (`freeVideo` on `/me`). Then test again.
+   5. A new account gets a verified email. Whether a free video is on offer is read on `/me` (`freeVideo`), never assumed. Then test again.
    No shell, or the user prefers the site: « Ouvre https://adkix.ai/compte → Clés API → Créer une clé, puis
    lance dans TON terminal (pas ici) :
    `mkdir -p ~/.config/adkix && (umask 077; printf 'Colle ta clé adkix puis Entrée : '; read -rs K; printf %s "$K" > ~/.config/adkix/key; chmod 600 ~/.config/adkix/key; echo; echo OK)` ».

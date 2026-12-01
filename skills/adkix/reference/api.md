@@ -13,8 +13,8 @@ its owner: same contents, same credits, same prices as the site. Never print it.
 
 No key yet: the agent gets one by email, without the site (sign-up or sign-in, same path):
 `POST /auth/start { email, name?, lang? }` → `{ requestId, expiresInSec: 900 }` and a 6-digit code
-by mail; `POST /auth/verify { requestId, code, keyName? }` → `201` (new account, verified, the first 15 seconds
-of its first video free: `freeVideo` on `/me`) or `200` `{ key, created, email, balance }`. The key comes once: write it to
+by mail; `POST /auth/verify { requestId, code, keyName? }` → `201` (new account, verified; `freeVideo` on `/me` says
+whether a free video is on offer) or `200` `{ key, created, email, balance }`. The key comes once: write it to
 `~/.config/adkix/key`, never show it. Errors: `400 email`, `401 bad_code` / `expired` (5 tries, 15 min,
 one use), `409 too_many_keys` (5 active keys: revoke one on /compte), `429` (3 mails / address / hour),
 `502 mail_not_sent`.
