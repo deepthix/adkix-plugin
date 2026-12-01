@@ -40,6 +40,11 @@ one use), `409 too_many_keys` (5 active keys: revoke one on /compte), `429` (3 m
 | GET | `/brands` | your brands and your team's (`shared: true`), with `hasLogo` |
 | GET PATCH | `/brands/{id}` | one brand; PATCH `{ <field>: value }` with the fields of `set_brand_field` (owner only) |
 | POST | `/brands/{id}/logo` | set the logo: multipart `file`, or JSON `{ url }` (public https) or `{ base64 }`; PNG, JPG or SVG, 2 MB max |
+| GET | `/social-accounts` | the social accounts connected on adkix (`?contentId=` for a team content) → `{ accounts: [{ id, platform, network, username }], canPublish, connectUrl }` |
+| GET | `/posts` | the publications, upcoming first → `{ posts: [{ id, contentId, state, scheduledAt, caption, accounts, results, cancellable }] }` |
+| POST | `/posts` | prepare a publication `{ contentId, accountIds, scheduledAt (with its zone) \| publishNow: true, caption?, title?, aspect? }` → `{ sent: false, confirm: { confirmId, … } }`; nothing is sent |
+| POST | `/posts/confirm` | `{ confirmId }`: the call that publishes or schedules, only after the person's yes (recap valid 10 min, once) |
+| POST | `/posts/{id}/cancel` | cancel a publication still scheduled |
 
 `brief`: `{ duration: 15|20|30|35|40|45|50|60, language: "fr"|"en"|"es"|"de"|"it"|"pt", platforms: ["instagram","tiktok","shorts"] | ["youtube"], note: "free text: tone, story wish, call to action" }`. All optional.
 

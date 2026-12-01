@@ -228,6 +228,27 @@ steps.md), a post text (`write_post`, read in `context.post`) or the same video 
 (`series` not null): offer the next episode (`next_episode {}`, same thing: a new content to follow).
 `GET /api/v1/contents` lists the 50 latest contents, to pick up a content started earlier.
 
+### Publishing on the person's social accounts
+
+A finished video can be scheduled or published on the accounts the person connected on adkix (from the
+Pro plan). Connecting an account is done on the site only: https://adkix.ai/publications.
+
+1. `GET /api/v1/social-accounts?contentId=<id>` → `accounts` (`id`, `network`, `username`), `canPublish`.
+   No account: give `connectUrl`. `canPublish: false`: say publishing starts with the Pro plan.
+2. Ask which accounts, the date and hour (and the person's time zone), and show the text
+   (`context.post.text`, or offer `write_post`).
+3. `POST /api/v1/posts { contentId, accountIds, scheduledAt: "2026-12-05T10:00:00+01:00" }` (or
+   `publishNow: true`; optional `caption`, `title`, `aspect`). Nothing is sent: the reply is a recap
+   `confirm { confirmId, accounts, scheduledAt, caption, … }`, valid 10 minutes.
+4. Read the recap to the person (accounts, date in their time zone, text). **Only after an explicit yes**:
+   `POST /api/v1/posts/confirm { confirmId }`. It goes out on their real accounts: never confirm on your own.
+5. `GET /api/v1/posts` lists the publications (`state`, `results` with the post's link per network);
+   `POST /api/v1/posts/<postId>/cancel` cancels one still scheduled (`cancellable: true`), after a yes.
+
+Errors: `402 plan_required` (give `plansUrl`), `409 no_account` (give `connectUrl`), `400 bad_when`
+(date without its zone, in the past, or beyond a year), `409 video_not_ready`, `409 confirm_gone` (ask
+for a new recap).
+
 ## Rules
 
 - Write in the user's language (French by default if they write in French). Use « tu » in French.

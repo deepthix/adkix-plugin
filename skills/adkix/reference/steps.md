@@ -245,6 +245,10 @@ Show: `context.music.candidates` (`id`, `label`) and the `music` previews (audio
 - `share_video { on? }` (free): opens the public link of the video, a page on adkix anyone can watch
   without an account, with no expiry. The address is then `video.publicUrl`. `{ on: false }` closes it.
   Ask first: the video becomes visible to whoever has the address.
+- Publishing on the person's social accounts (from the Pro plan) is not an action: see « Publishing » in
+  SKILL.md (`/social-accounts`, `/posts`, `/posts/confirm`, `/posts/{id}/cancel`). MCP:
+  `adkix_list_social_accounts`, `adkix_schedule_post` (recap, sends nothing), `adkix_confirm_post` (after
+  a yes), `adkix_list_posts`, `adkix_cancel_post`.
 - `add_landscape {}` (paid): a 16:9 version. `write_post { note? }` (paid): a post text for the network;
   it lands in `context.post` (`{ text, hashtags, language, at }`, `context.postWriting` meanwhile).
 - `derive_reel { language?, aspect?, quality? }` (paid): the SAME video again as a new content — same story
