@@ -1,0 +1,11 @@
+{
+  "name": "adkix",
+  "version": "3.3.0",
+  "contextFileName": "skills/adkix/SKILL.md",
+  "mcpServers": {
+    "adkix": {
+      "httpUrl": "https://adkix.ai/api/mcp",
+      "headers": { "Authorization": "Bearer ${ADKIX_API_KEY}" }
+    }
+  }
+}

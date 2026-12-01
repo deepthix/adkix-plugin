@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "adkix": {
+      "type": "http",
+      "url": "https://adkix.ai/api/mcp",
+      "headers": { "Authorization": "Bearer ${ADKIX_API_KEY}" }
+    }
+  }
+}

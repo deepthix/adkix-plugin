@@ -1,0 +1,7 @@
+{
+  "name": "adkix",
+  "owner": { "name": "adkix.ai", "email": "contact@deepthix.com" },
+  "plugins": [
+    { "name": "adkix", "source": "./", "description": "Short video ads from a website, driven from Claude." }
+  ]
+}
