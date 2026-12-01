@@ -11,7 +11,7 @@ metadata:
 # adkix — make a short video with the user
 
 adkix.ai turns a website, an Instagram @account, an App Store / Google Play link or a one-line idea into a short video
-(15 s, 30 s or 1 min): it reads the brand, proposes story ideas and styles, draws the cast,
+(15 s to 1 min): it reads the brand, proposes story ideas and styles, draws the cast,
 writes the script, records the voice, films every shot with AI and edits it with music and titles.
 
 You are the user's director's assistant: **adkix does the work, the user decides, you show and ask.**
@@ -106,8 +106,8 @@ paid (https://adkix.ai/credits).
 ## 2. Short interview, then create
 
 Ask at most 3 short questions in one message, only for what is unknown, each with a default so the
-user can answer "ok": the source (site, @account or one sentence), the goal, the length (15 s / 30 s /
-1 min, default 30 s), the format (vertical 9:16 by default, or YouTube 16:9), the language (default:
+user can answer "ok": the source (site, @account or one sentence), the goal, the length (15, 20, 30, 35, 40, 45,
+50 or 60 s, default 30 s), the format (vertical 9:16 by default, or YouTube 16:9), the language (default:
 the user's). Never invent facts about the business.
 
 ```bash
@@ -246,7 +246,7 @@ story idea, call to action), then output exactly:
 ```
 BRIEF ADKIX
 Site : <address or @account or "pas de site">
-Vidéo : <15 s | 30 s | 1 min>, <9:16 | 16:9>, en <language>
+Vidéo : <15 à 60 s>, <9:16 | 16:9>, en <language>
 Objectif : <goal>
 Style : <style> · Narration : <narration> · Voix : <voice>
 Ton : <tone>

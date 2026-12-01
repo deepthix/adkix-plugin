@@ -41,7 +41,7 @@ one use), `409 too_many_keys` (5 active keys: revoke one on /compte), `429` (3 m
 | GET PATCH | `/brands/{id}` | one brand; PATCH `{ <field>: value }` with the fields of `set_brand_field` (owner only) |
 | POST | `/brands/{id}/logo` | set the logo: multipart `file`, or JSON `{ url }` (public https) or `{ base64 }`; PNG, JPG or SVG, 2 MB max |
 
-`brief`: `{ duration: 15|30|60, language: "fr"|"en"|"es"|"de"|"it"|"pt", platforms: ["instagram","tiktok","shorts"] | ["youtube"], note: "free text: tone, story wish, call to action" }`. All optional.
+`brief`: `{ duration: 15|20|30|35|40|45|50|60, language: "fr"|"en"|"es"|"de"|"it"|"pt", platforms: ["instagram","tiktok","shorts"] | ["youtube"], note: "free text: tone, story wish, call to action" }`. All optional.
 
 ## The state
 

@@ -71,7 +71,7 @@ sentence word for word.
 Show: `context.formats`, `context.language`, `context.durationSec`.
 
 - `set_formats { platforms?, language?, duration?, series? }` (free). Platforms: all vertical
-  (`tiktok`, `instagram`, `shorts`) or only `youtube`, never both. Duration: 15, 30 or 60.
+  (`tiktok`, `instagram`, `shorts`) or only `youtube`, never both. Duration: 15, 20, 30, 35, 40, 45, 50 or 60.
   The brief given at creation is already in `suggested`.
 - `series: true` makes the content an episode of a series (a story that goes on from one video to the
   next, same cast, place and gimmick). The angle step then asks which series first (below). Offer it
@@ -126,7 +126,7 @@ and why in one line.
 Show: `context.narrationOptions` (`id`, `label`, `voices`) and `context.narrationAdvice`. On the Genre
 screen they are grouped in three genres: Raconté (`voix-off`, `histoire`, `voix-interieure`, `fondateur` —
 the brand speaks), Face caméra (`ugc`, `interview`), Joué (`joue` — a played scene: characters of the
-casting say one or two lines per shot, 30 s or 1 min only —, `dialogue`, `mix`). `dialogue` and
+casting say one or two lines per shot, 30 s or more —, `dialogue`, `mix`). `dialogue` and
 `interview` take 2 voices. The genre filters the renders offered next.
 
 - `choose_narration { mode, settings? }`; settings `{ titles, cta, ctaText, logo }`.
