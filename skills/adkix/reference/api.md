@@ -45,6 +45,12 @@ one use), `409 too_many_keys` (5 active keys: revoke one on /compte), `429` (3 m
 | POST | `/posts` | prepare a publication `{ contentId, accountIds, scheduledAt (with its zone) \| publishNow: true, caption?, title?, aspect? }` → `{ sent: false, confirm: { confirmId, … } }`; nothing is sent |
 | POST | `/posts/confirm` | `{ confirmId }`: the call that publishes or schedules, only after the person's yes (recap valid 10 min, once) |
 | POST | `/posts/{id}/cancel` | cancel a publication still scheduled |
+| GET | `/brands/{id}/images` | a brand's still images, newest first → `{ images: [{ id, state, format, width, height, prompt, versions, credits, fileUrl, shareUrl }], refs: [{ id, group, label }], price: { low, high }, balance, formats }` |
+| POST | `/brands/{id}/images` | prepare an image `{ prompt, format?, refIds? }`, a correction `{ prompt, imageId }` or another format `{ reformatOf, format }` → `{ started: false, confirm: { confirmId, kind, prompt, format, price, balance } }`; nothing is drawn |
+| POST | `/images/confirm` | `{ confirmId }`: the call that draws and spends, only after the person's yes (recap valid 10 min, once) → `202 { started: true, image }` |
+| GET | `/brands/{id}/images/{imageId}` | one image; `?waitSec=1..25` holds until it is no longer being drawn |
+| GET | `/brands/{id}/images/{imageId}/file` | its file (`?w=thumb`, `?dl=1`) |
+| GET | `/image-links/{token}` | an image's signed link (no key needed, 24 h) |
 
 `brief`: `{ duration: 15|20|30|35|40|45|50|60, language: "fr"|"en"|"es"|"de"|"it"|"pt", platforms: ["instagram","tiktok","shorts"] | ["youtube"], note: "free text: tone, story wish, call to action" }`. All optional.
 
@@ -92,6 +98,8 @@ JSON `{ error, code }`, `error` in French, written for a person.
 | 400 | `free_refused` (+ `reason`) | the free video is not available: say `reason` |
 | 401 | `auth` | key missing, wrong or revoked: new key on /compte |
 | 402 | `notEnoughCredits` | credits on https://adkix.ai/credits |
+| 402 | `no_credits` (+ `price`, `balance`, `plansUrl`) | an image costs more than the balance: say so, give `plansUrl` |
+| 409 | `image_busy`, `confirm_gone` | images already being drawn: wait / the recap is gone: ask for a new one |
 | 404 | `not_found`, `link_invalid` | wrong id / expired link: read the state again |
 | 409 | `proposalExpired`, `proposalSuperseded` | read the state, ask again |
 | 429 | `rate` | wait `Retry-After` seconds |
@@ -119,5 +127,8 @@ Useful for a server or an automation; a chat assistant uses `waitSec` instead.
 one that spends), `adkix_cancel_quote`, and one tool per action, `adkix_<action>` (e.g.
 `adkix_pick_voice`; the shoot, action `approve_script`, is `adkix_shoot_video`), with its own arguments and annotations: it posts that action like
 `POST /contents/{id}/actions` and works only when the action is in `state.actions`.
+Images of a brand: `adkix_list_brands`, `adkix_list_images`, `adkix_create_image` (a recap with the price,
+draws nothing), `adkix_confirm_image` (draws and spends, after a yes), `adkix_get_image` (`waitSec`),
+`adkix_view_image`.
 
 Claude Code: `claude mcp add --transport http adkix https://adkix.ai/api/mcp --header "Authorization: Bearer $ADKIX_API_KEY"`.

@@ -2,7 +2,7 @@
 
 [adkix.ai](https://adkix.ai) turns a website, an Instagram @account or a one-line idea into a finished short video ad (15 s, 30 s or 1 min, 9:16) for TikTok, Instagram Reels and YouTube Shorts: brand, story ideas, style, cast, script, voice-over, AI-filmed shots, music and titles.
 
-This repo packages the **adkix skill** and the **adkix MCP server** so your AI assistant can make the video with you. It shows every step and **never spends credits without your yes** on a quote. Once the video is finished, it can also schedule it on the social accounts you connected on adkix (on plans that include publishing): it shows you the accounts, the date and the text, and posts only after your yes.
+This repo packages the **adkix skill** and the **adkix MCP server** so your AI assistant can make the video with you. It shows every step and **never spends credits without your yes** on a quote. Once the video is finished, it can also schedule it on the social accounts you connected on adkix (on plans that include publishing): it shows you the accounts, the date and the text, and posts only after your yes. It can also make still images for your brand (a post, an ad, a visual): it tells you the price of each one first and draws it only after your yes.
 
 ## Install
 

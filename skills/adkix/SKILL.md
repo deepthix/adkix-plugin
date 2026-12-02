@@ -1,10 +1,10 @@
 ---
 name: adkix
-description: Makes a short adkix.ai video (reel, pub vidéo, TikTok, Instagram, YouTube) from a website, an @account or an idea, driving adkix step by step with the user's personal adkix key; checks the brand with the user, shows every step (ideas, styles, cast, script, voice, music) and asks before each spend. Without a key, signs the user up or in by email (6-digit code) from the chat. Use for adkix, "vidéo de mon site", reel, pub vidéo, video ad.
+description: Makes a short adkix.ai video (reel, pub vidéo, TikTok, Instagram, YouTube) from a website, an @account or an idea, driving adkix step by step with the user's personal adkix key; checks the brand with the user, shows every step (ideas, styles, cast, script, voice, music) and asks before each spend. Without a key, signs the user up or in by email (6-digit code) from the chat. Also makes still images for a brand (a post, an ad, a visual), price shown before each one. Use for adkix, "vidéo de mon site", reel, pub vidéo, video ad.
 license: Proprietary. (c) 2026 adkix.ai
 metadata:
   author: adkix.ai
-  version: "3.3"
+  version: "3.4"
   homepage: "https://adkix.ai/developers"
 ---
 
@@ -248,6 +248,36 @@ Pro plan). Connecting an account is done on the site only: https://adkix.ai/publ
 Errors: `402 plan_required` (give `plansUrl`), `409 no_account` (give `connectUrl`), `400 bad_when`
 (date without its zone, in the past, or beyond a year), `409 video_not_ready`, `409 confirm_gone` (ask
 for a new recap).
+
+### Images for a brand
+
+adkix also draws still images for a brand (a post, an ad, a visual), one sentence each. Same rule as
+everywhere: a recap with the price first, nothing drawn without a yes.
+
+1. `GET /api/v1/brands` → the person's brands (`id`, `name`). None: a brand is read from their site
+   when a video is started, or they add it on https://adkix.ai/marques.
+2. `GET /api/v1/brands/<brandId>/images` → `images` (newest first; `state`, `format`, `prompt`,
+   `shareUrl`), `price { low, high }` (credits for one image), `refs` (the brand's logo, people,
+   places, products a request may join, 3 at most) and `formats`.
+3. Ask what the image shows (one sentence) and its format (`1:1`, `4:5`, `9:16`, `16:9`), then
+   `POST /api/v1/brands/<brandId>/images { prompt, format, refIds? }`. Nothing is drawn: the reply is a
+   recap `confirm { confirmId, kind, prompt, format, price, balance }`, valid 10 minutes.
+4. Read the recap to the person (what will be drawn, the format, the price range in credits).
+   **Only after an explicit yes**: `POST /api/v1/images/confirm { confirmId }` → `202`, the image is
+   being drawn (about a minute) and is debited at its real cost, inside the announced range.
+5. `GET /api/v1/brands/<brandId>/images/<imageId>?waitSec=25` until `state` is `ready` (or `failed`:
+   say `error`, nothing was debited). Give its `shareUrl` (opens in any browser, 24 h); with a shell,
+   `…/images/<imageId>/file?dl=1` downloads it.
+
+A correction (`{ prompt, imageId }`: the next version of that image, same format) or the same image in
+another format (`{ reformatOf, format }`: a new image) is a new priced request: same recap, same yes.
+MCP: `adkix_list_brands`, `adkix_list_images`, `adkix_create_image` (recap, draws nothing),
+`adkix_confirm_image` (after a yes), `adkix_get_image` (`waitSec`), `adkix_view_image` (to look at it).
+
+Errors: `402 no_credits` (say the price and the balance, give `plansUrl`), `409 image_busy` (images
+already being drawn: wait), `409 confirm_gone` (ask for a new recap), `400 bad_prompt` / `bad_format` /
+`bad_refs` / `same_format` (read `error`). `404` on these routes: images are not open to keys on this
+account yet; the person makes them on https://adkix.ai/images.
 
 ## Rules
 
