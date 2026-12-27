@@ -4,7 +4,7 @@ description: Makes a short adkix.ai video (reel, pub vidéo, TikTok, Instagram, 
 license: Proprietary. (c) 2026 adkix.ai
 metadata:
   author: adkix.ai
-  version: "3.4"
+  version: "3.5"
   homepage: "https://adkix.ai/developers"
 ---
 
@@ -97,11 +97,15 @@ docs: https://adkix.ai/developers).
 
 5. No key and the user does not want one: use the fallback (last section).
 
-`GET /api/v1/me` → `{ id, name, balance, plan, freeVideo }`. `freeVideo: "available"` (a new account,
+`GET /api/v1/me` → `{ id, name, balance, plan, freeVideo, startFree }`. `freeVideo: "available"` (a new account,
 once its e-mail is confirmed): the first 15 seconds of the first video (a 30 s video, from a site or with no site from an idea, watermarked,
 its beginning made on its own in about 10 minutes and mailed) are free, the rest is filmed once the user unlocks it on adkix
-(`state.teaser`: when its `status` is `"ready"`, show `state.video.shareUrl` then give `unlockUrl`; never say the whole video is ready); offer it with `offer: "free"`. No welcome credits: if `balance` is low, the rest is
-paid (https://adkix.ai/credits).
+(`state.teaser`: when its `status` is `"ready"`, show `state.video.shareUrl` then give `unlockUrl`; never say the whole video is ready); offer it with `offer: "free"`.
+If `balance` is low and `startFree` is not `true`, what comes next is paid (https://adkix.ai/credits).
+`startFree: true`: the user can start now without paying, whatever `balance` says (don't mention it before the first quote): the brand,
+the format, the style and reading the ideas. The steps that follow use credits, and the shoot only starts when the
+balance covers its whole quote. On a 402 (`notEnoughCredits` or `shootNeedsPlan`), say so plainly and give
+https://adkix.ai/credits: what was prepared stays saved. Never promise that the whole video is free.
 
 ## 2. Short interview, then create
 
@@ -125,7 +129,8 @@ ak() { [ -n "$ADKIX_API_KEY" ] || [ -s ~/.config/adkix/key ] || { echo "no-key";
   adkix reads that account) or `{ "idea": "Une pizzeria de quartier à Lyon", "name": "Chez Gino" }` (no site: what the
   business does, and its name).
 - `offer: "free"` only when `freeVideo` is `"available"`. Its refusals come with a `reason`: say it as is.
-- The answer (`201`) is `{ contentId, projectId, webUrl, state }`. Give the user `webUrl`: the same
+- The answer (`201`) is `{ contentId, projectId, webUrl, firstStep, state }`. `firstStep.started: false` = the
+  brand is not being read: say `firstStep.error` as is and don't wait for it. Give the user `webUrl`: the same
   content is on adkix, they can follow or take over there at any moment. Creating reads the site
   (one small AI call, no quote); nothing else starts.
 
@@ -317,6 +322,6 @@ Then the link:
 - without a site: `https://adkix.ai/inscription`.
 
 Close with: 1) open the link and sign in (Google or e-mail; an account made on the site starts free, once the e-mail is confirmed: brand, style and
-ideas; the story, images, voice and filming come with a plan,
+ideas; the story, images, voice and filming use the account's credits (when more are needed, they buy one video or take a plan),
 more on https://adkix.ai/credits), 2) paste the brief in adkix's chat,
 3) say "ok" or what to change at each step.

@@ -10,6 +10,8 @@ older ones `medium → style → narration` with no `options`; a few contents (`
 sent at `format`. `elements` is mostly folded into `angle`. `rail` shows each step as `todo`, `active`,
 `done` or `error`; `context.styleFlow.steps` lists the steps of this content and `context.styleFlow.about`
 which action fits each screen. Follow `step`, `actions` and `context`, not this list.
+New contents since 2026-12-17 (style catalogue): `marque → produit → format → medium (Style: one card) → angle →
+options → casting → script → voix → (musique) → qualite → tournage → reel`; `context.styleFlow.about` says so.
 
 At every step:
 1. If `busy` is set, wait (`?waitSec=25`, in the background when you can). Say what runs (`busy.label`).
@@ -42,6 +44,14 @@ Actions:
 - `brand_from_site { url }`: read another site. `manual_brand { name, description?, promise?, audience? }`:
   no site, the user describes the business.
 - `pick_brand { brandId }`: an existing brand of the account.
+
+## produit — what the video promotes (when `context.products` is there)
+
+Show: `context.products` (`id`, `name`, `source`: brand elements, the site, the app). Ask the
+person what to put forward, never pick for them.
+
+- `pick_products { ids }` (free, 1 to 3 ids): each product is shown exactly as on its photo.
+- `skip_products {}` (free): nothing specific, go on.
 
 ## inspiration — the video this content starts from
 
@@ -137,6 +147,14 @@ casting say one or two lines per shot, 30 s or more —, `dialogue`, `mix`). `di
 
 ## medium — the Rendu: the look family
 
+With the style catalogue (`context.styleCatalog` is there): one screen of cards, `advised` (3 picked for the
+brand, each with its why), `trends`, and `families[].cards`. A card brings the render, who speaks and the tone
+at once: there is no separate Genre screen. Show the advised ones first and ask; send
+`choose_medium { preset: "<card id>" }`. Then one ambiance is drawn and validated on its own (no 4 boards).
+`back_style_flow { to: "medium" }` goes back to the cards.
+
+Otherwise:
+
 Show: `context.packOptions` (ready-made packs: medium + narration + look, pick by `index`) or
 `context.mediumOptions` (`id`, `label`, `family`, `trend?`; after the Genre, only the renders of that genre),
 plus `context.mediumAdvice` (adkix's advice).
@@ -161,6 +179,9 @@ Show: `context.styleOptions` (`index`, `name`, `summary`, `realPeople`) and the 
 previews (one picture per ambiance). Look at all 4 pictures before giving your pick.
 
 - `approve_style { index }` (0-based).
+- When `set_emotion` is in `actions`: ask which emotion the film gives off (`epique`, `drame`, `emouvant`,
+  `drole`, `suspense`, `feelgood`; `context.emotionOptions` lists them) and send `set_emotion { emotion }` (free)
+  before `approve_style`. It shapes the script, the framing, the light, the camera, the music and the rhythm.
 - `regenerate_moodboard { note? }` (paid): 4 new ambiances. `redo_board { index: 1..4 }` (paid):
   redraw one board. `redo_typecard { note? }`: the type card again.
 
@@ -185,7 +206,12 @@ Show: `context.script` (`id`, `text`, `highlight`, `shotId`): print every phrase
 the highlighted word. Also `context.scenes` (what each scene shows, its on-screen text). Frames
 (`frame` previews) may already be drawn: give a few `shareUrl`.
 
-- `edit_phrase { phraseId, text?, highlight?, retake? }` (free, unless a filmed spoken plan must be refilmed): the user's exact words. After the shoot, the same words again redo nothing; a word swallowed or badly heard = `retake: true` (a new voice take of the same words).
+The script can come in two steps (`textHold` set in the state): first the text alone, no picture
+drawn. Phrase edits are free then. Ask the person whether the words are right; on their yes,
+`sketch_scenes {}` is the « validate the text and draw the plans » step (a quote: 15 credits per
+scene). After that, changing a phrase draws its plan again (in the `edit_phrase` quote).
+
+- `edit_phrase { phraseId, text?, highlight?, retake? }` (free, unless a drawn plan must be drawn again or a filmed spoken plan refilmed: the quote says it): the user's exact words. After the shoot, the same words again redo nothing; a word swallowed or badly heard = `retake: true` (a new voice take of the same words).
 - `rewrite_script { note }` (may cost): the scenes that exist rewritten from the note; it never adds nor removes a scene.
 - `add_scene { afterShotId, text?, note? }` (costs): ONE scene inserted after a scene, the others untouched; `text` is kept letter for letter. The film gets about 2.5 s longer, the shoot counts one more scene, a voice already made has to be made again. Not after the last scene, before the shoot only.
 - `set_scene_text { shotId, textMode, keywords? }`, `set_layout { shotId, layout }`.
@@ -202,14 +228,24 @@ previews (one audio per phrase): give 1–2 `shareUrl` so the user hears it.
 
 - `pick_voice { voiceId, speaker? }` (free): reads the script with that voice. `speaker: "b"` for the
   second voice of a dialogue.
+- The person's own voices (their ElevenLabs account, a share link, or their recorded voice):
+  `context.ownVoices.voices` (`id`, `name`, `kind`: `clone`, `shared`, `account`). Pick one with
+  `pick_voice { voiceId, own: true }` (free). `accountError`: their ElevenLabs key must be connected again.
+  Setting them up, free, on the site or by key (api.md, « Own voices and music »): connect their
+  ElevenLabs API key (ask them to paste it; never repeat it), add a share link, or clone their voice from
+  a recording (45 s to 4 min) ONLY after they say in their own words that it is their voice and they
+  agree to the clone (`consent: true`). Never someone else's voice.
 - `set_pronunciations { list: [{ word, say }] }` (free): fix how a word is said.
 - `set_scene_pronunciation { phraseId, word, say }` (free unless a spoken plan already shot is refilmed; also after the shoot): one phrase only; on a finished video it records a new take of that phrase (a brand name read with a gap or wrong).
 - `open_quality {}` (free): on to the quality step.
+- A HappyWan film in one sound has a `musique` step right after the voice: `open_music {}` (free), then ask
+  what music they want. `new_music_candidates { prompt }` (paid: new tracks following their words), then
+  `pick_music { candidateId }` (free) and `open_quality {}`. Voice and music go into the shoot together.
 
 ## qualite — video quality (sets the shoot's price)
 
 - `choose_quality { id }` (free): `grok15-720` (default), `h3-768`, `h3-2k`, `sd2-720`, `kling4-1080`,
-  `sd2-1080`, `sd25-1080` when nobody speaks on camera; when someone does: `grok15-720` (default),
+  `sd2-1080`, `sd25-1080` (and `hw-720`, `hw-1080`, or `hw1-480`, `hw1-720`, `hw1-1080`: HappyWan, one film for the whole content, when listed in `context`; `upscale1080: true` enlarges a 480p or 720p HappyWan film to 1080p, extra credits) when nobody speaks on camera; when someone does: `grok15-720` (default),
   Grok says the line (lips move) and the chosen voice is synced to it, or `omni-1080`, Gemini Omni says the line. Narration `fondateur` (the brand speaks, a told genre): every model; on all but Grok and Gemini Omni the voice is laid over the shot (lips do not follow).
   `suggested` holds adkix's default.
 
@@ -231,6 +267,9 @@ few `shareUrl` while it runs if the user wants to watch.
 Show: `context.music.candidates` (`id`, `label`) and the `music` previews (audio `shareUrl`).
 
 - `pick_music { candidateId }` (free). `new_music_candidates {}` / `rewrite_music_briefs { note? }` (paid).
+- The person's own music (mp3 or wav, uploaded on the site or by key: `POST /contents/{id}/music`,
+  `adkix_upload_music`, with `rights: true` once they said they hold the rights) is the candidate
+  `own-1`: `pick_music { candidateId: "own-1" }` (free).
 - `toggle_sfx { on }`, `redo_sfx { note? }`.
 
 ## reel — the film
